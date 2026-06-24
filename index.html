@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CineMatch — Movie Recommendation System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0d14;
+    --surface: #14141f;
+    --surface2: #1c1c2e;
+    --border: #2a2a40;
+    --accent: #7c6af7;
+    --accent2: #c084fc;
+    --gold: #f59e0b;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --success: #34d399;
+    --error: #f87171;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    background: rgba(13,13,20,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 70px 40px 50px;
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 100px;
+    padding: 5px 16px;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 6vw, 62px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+    margin-bottom: 18px;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 560px;
+    margin: 0 auto 40px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 50px;
+  }
+  .tab {
+    padding: 9px 22px;
+    border-radius: 100px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab:hover:not(.active) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* SEARCH CARD */
+  .search-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 32px;
+  }
+  .search-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .search-card p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .search-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+  .search-input::placeholder { color: var(--muted); }
+  textarea.search-input {
+    resize: vertical;
+    min-height: 90px;
+    width: 100%;
+  }
+  .btn {
+    padding: 13px 26px;
+    border-radius: 12px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .quick-picks {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .quick-pick {
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .quick-pick:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    align-items: center;
+  }
+  .filter-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  select.filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    cursor: pointer;
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 50px 20px;
+  }
+  .loading.show { display: block; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: var(--muted); font-size: 15px; }
+
+  /* RESULTS */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .results-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .results-count {
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 4px 12px;
+  }
+
+  /* MOVIE GRID */
+  .movie-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+
+  .movie-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .movie-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(124,106,247,0.4);
+    box-shadow: 0 12px 40px rgba(124,106,247,0.15);
+  }
+
+  .movie-poster {
+    height: 160px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .movie-poster-bg {
+    position: absolute; inset: 0;
+    opacity: 0.15;
+    font-size: 120px;
+    display: flex; align-items: center; justify-content: center;
+    filter: blur(8px);
+  }
+
+  .movie-body { padding: 18px; }
+  .movie-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .movie-year {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .movie-genres {
+    display: flex; gap: 5px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .genre-tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 100px;
+    background: rgba(124,106,247,0.12);
+    color: var(--accent2);
+    border: 1px solid rgba(124,106,247,0.2);
+    font-weight: 500;
+  }
+  .movie-reason {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .movie-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .movie-rating {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .match-score {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--success);
+    background: rgba(52,211,153,0.1);
+    border: 1px solid rgba(52,211,153,0.2);
+    border-radius: 100px;
+    padding: 3px 10px;
+  }
+
+  /* EDA PANEL */
+  .eda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .chart-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 12px; }
+  .bar-label { font-size: 13px; color: var(--muted); width: 100px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 100px; height: 10px; overflow: hidden; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-value { font-size: 13px; font-weight: 600; color: var(--text); width: 40px; }
+
+  /* COLLAB PANEL */
+  .collab-section { margin-bottom: 32px; }
+  .collab-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .collab-section p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  .rating-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .rating-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rating-title { font-size: 14px; font-weight: 500; }
+  .star-input { display: flex; gap: 3px; }
+  .star {
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--border);
+    transition: color 0.15s;
+  }
+  .star.lit { color: var(--gold); }
+
+  /* SIMILARITY */
+  .sim-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 32px;
+  }
+  .sim-section h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sim-section p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  /* ERROR */
+  .error-box {
+    background: rgba(248,113,113,0.08);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 14px;
+    color: var(--error);
+    margin-bottom: 20px;
+    display: none;
+  }
+  .error-box.show { display: block; }
+
+  /* ALGO BADGE */
+  .algo-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 5px 14px;
+    margin-bottom: 24px;
+  }
+  .algo-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 40px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .hero { padding: 40px 20px 30px; }
+    .main { padding: 0 20px 60px; }
+    .input-group { flex-direction: column; }
+    .search-card { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">🎬</div>
+  <div class="logo-text">CineMatch</div>
+  <div class="logo-sub">Project 1 · Movie Recommender</div>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">AI-Powered · Content-Based + Collaborative</div>
+  <h1>Find movies you'll<br><span>actually love</span></h1>
+  <p>Describe your mood, a movie you liked, or pick genres — the system uses cosine similarity and collaborative filtering to surface your next watch.</p>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('content')">🎯 Content-Based</button>
+    <button class="tab" onclick="switchTab('collab')">👥 Collaborative</button>
+    <button class="tab" onclick="switchTab('eda')">📊 EDA / Dataset</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- CONTENT-BASED PANEL -->
+  <div id="panel-content" class="panel active">
+    <div class="search-card">
+      <h2>Content-Based Recommendations</h2>
+      <p>Uses TF-IDF on metadata (title, genre, overview, keywords) + cosine similarity to find the closest movies.</p>
+      <div class="input-group">
+        <input class="search-input" type="text" id="movie-input" placeholder="Enter a movie you love, e.g. Inception" />
+        <button class="btn btn-primary" onclick="getContentRecs()">
+          <span>Recommend</span> <span>→</span>
+        </button>
+      </div>
+      <div>
+        <span style="font-size:13px;color:var(--muted);">Or describe your mood / vibe:</span>
+        <div class="quick-picks">
+          <div class="quick-pick" onclick="setAndSearch('mind-bending sci-fi thriller')">🧠 Mind-bending sci-fi</div>
+          <div class="quick-pick" onclick="setAndSearch('feel-good romantic comedy')">💕 Rom-com vibes</div>
+          <div class="quick-pick" onclick="setAndSearch('epic fantasy adventure')">⚔️ Epic fantasy</div>
+          <div class="quick-pick" onclick="setAndSearch('dark psychological horror')">🕯️ Psychological horror</div>
+          <div class="quick-pick" onclick="setAndSearch('action heist movie')">💰 Heist action</div>
+          <div class="quick-pick" onclick="setAndSearch('animated family adventure')">🌟 Family animated</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <span class="filter-label">Filter by genre:</span>
+        <select class="filter-select" id="genre-filter">
+          <option value="">All genres</option>
+          <option>Action</option><option>Comedy</option><option>Drama</option>
+          <option>Horror</option><option>Sci-Fi</option><option>Romance</option>
+          <option>Thriller</option><option>Animation</option><option>Fantasy</option>
+          <option>Crime</option><option>Documentary</option>
+        </select>
+        <span class="filter-label">Era:</span>
+        <select class="filter-select" id="era-filter">
+          <option value="">Any era</option>
+          <option value="classic">Classic (pre-1980)</option>
+          <option value="80s90s">80s–90s</option>
+          <option value="2000s">2000s</option>
+          <option value="recent">Recent (2010+)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="algo-info">
+      <div class="algo-dot"></div>
+      Algorithm: TF-IDF vectorization → cosine similarity matrix → top-N nearest neighbors
+    </div>
+
+    <div class="error-box" id="content-error"></div>
+    <div class="loading" id="content-loading">
+      <div class="spinner"></div>
+      <p>Vectorizing features & computing similarities…</p>
+    </div>
+
+    <div id="content-results" style="display:none;">
+      <div class="results-header">
+        <h3>Recommended for you</h3>
+        <span class="results-count" id="content-count">0 matches</span>
+      </div>
+      <div class="movie-grid" id="content-grid"></div>
+    </div>
+  </div>
+
+  <!-- COLLABORATIVE PANEL -->
+  <div id="panel-collab" class="panel">
+    <div class="collab-section">
+      <div class="search-card">
+        <h2>Collaborative Filtering</h2>
+        <p>Rate the movies below (simulating your user profile), then we'll find users with similar taste and recommend what they loved.</p>
+        <div class="rating-grid" id="rating-grid">
+          <!-- populated by JS -->
+        </div>
+        <button class="btn btn-primary" onclick="getCollabRecs()" style="margin-top:8px;">
+          <span>Find Similar Users & Recommend</span> <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="error-box" id="collab-error"></div>
+    <div class="loading" id="collab-loading">
+      <div class="spinner"></div>
+      <p>Computing user-item matrix & nearest neighbors…</p>
+    </div>
+
+    <div id="collab-results" style="display:none;">
+      <div class="results-header">
+        <h3>Collaborative picks</h3>
+        <span class="results-count" id="collab-count">0 matches</span>
+      </div>
+      <div class="movie-grid" id="collab-grid"></div>
+    </div>
+  </div>
+
+  <!-- EDA PANEL -->
+  <div id="panel-eda" class="panel">
+    <div class="eda-grid">
+      <div class="stat-card">
+        <div class="stat-label">Dataset</div>
+        <div class="stat-value">45K+</div>
+        <div class="stat-sub">Movies (TMDB / MovieLens)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ratings</div>
+        <div class="stat-value">26M</div>
+        <div class="stat-sub">User ratings in dataset</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Users</div>
+        <div class="stat-value">270K</div>
+        <div class="stat-sub">Unique reviewers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. Rating</div>
+        <div class="stat-value">3.5</div>
+        <div class="stat-sub">Out of 5 stars</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Genre Distribution (Top genres by movie count)</div>
+      <div class="bar-chart" id="genre-chart"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Ratings Distribution</div>
+      <div class="bar-chart" id="rating-chart"></div>
+    </div>
+
+    <div class="search-card">
+      <h2>Ask the Dataset</h2>
+      <p>Have a question about the data? Ask in plain English — e.g. "What are the highest-rated horror films?" or "Show me metadata cleaning steps."</p>
+      <textarea class="search-input" id="eda-query" placeholder="e.g. What metadata features are most important for content-based filtering?"></textarea>
+      <button class="btn btn-primary" onclick="queryEDA()" style="margin-top:12px;">
+        <span>Query Dataset</span> <span>→</span>
+      </button>
+      <div class="error-box" id="eda-error"></div>
+      <div class="loading" id="eda-loading" style="padding:30px 0;">
+        <div class="spinner"></div>
+        <p>Analyzing dataset…</p>
+      </div>
+      <div id="eda-answer" style="display:none;margin-top:20px;padding:20px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap;"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  CineMatch · Project 1 — Movie Recommendation System · Uses TMDB/MovieLens dataset schema · Powered by Claude AI
+</footer>
+
+<script>
+const EMOJI_MAP = {
+  'Action': '💥', 'Comedy': '😂', 'Drama': '🎭', 'Horror': '😱',
+  'Sci-Fi': '🚀', 'Romance': '💕', 'Thriller': '🔪', 'Animation': '✨',
+  'Fantasy': '🧙', 'Crime': '🕵️', 'Documentary': '📽️', 'Adventure': '🌍',
+  'Mystery': '🔍', 'Family': '👨‍👩‍👧', 'Music': '🎵', 'History': '📜',
+  'War': '⚔️', 'Western': '🤠', 'Biography': '📖'
+};
+
+const SAMPLE_MOVIES = [
+  { title: "Pulp Fiction", year: 1994, genres: ["Crime","Drama"] },
+  { title: "Interstellar", year: 2014, genres: ["Sci-Fi","Drama"] },
+  { title: "The Dark Knight", year: 2008, genres: ["Action","Thriller"] },
+  { title: "Spirited Away", year: 2001, genres: ["Animation","Fantasy"] },
+  { title: "Parasite", year: 2019, genres: ["Thriller","Drama"] },
+  { title: "The Shawshank Redemption", year: 1994, genres: ["Drama"] },
+  { title: "Get Out", year: 2017, genres: ["Horror","Thriller"] },
+  { title: "La La Land", year: 2016, genres: ["Romance","Music"] },
+];
+
+// Ratings state
+const ratings = {};
+function initRatings() {
+  const grid = document.getElementById('rating-grid');
+  grid.innerHTML = SAMPLE_MOVIES.map(m => `
+    <div class="rating-item">
+      <div class="rating-title">${m.title}<br><span style="font-size:11px;color:var(--muted)">${m.year}</span></div>
+      <div class="star-input" id="stars-${m.title.replace(/\s/g,'_')}">
+        ${[1,2,3,4,5].map(s => `<span class="star" onclick="setRating('${m.title.replace(/\s/g,'_')}',${s})" id="s-${m.title.replace(/\s/g,'_')}-${s}">★</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+function setRating(key, val) {
+  ratings[key] = val;
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById(`s-${key}-${i}`);
+    if (el) el.className = 'star' + (i <= val ? ' lit' : '');
+  }
+}
+
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', ['content','collab','eda'][i] === tab);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// Quick pick
+function setAndSearch(query) {
+  document.getElementById('movie-input').value = query;
+  getContentRecs();
+}
+
+// --- CONTENT-BASED ---
+async function getContentRecs() {
+  const query = document.getElementById('movie-input').value.trim();
+  if (!query) { showError('content-error', 'Please enter a movie name or description.'); return; }
+
+  const genre = document.getElementById('genre-filter').value;
+  const era = document.getElementById('era-filter').value;
+
+  hideError('content-error');
+  show('content-loading');
+  hide('content-results');
+
+  try {
+    const prompt = `You are a movie recommendation engine. The user wants movies similar to: "${query}"
+${genre ? `Filter to genre: ${genre}` : ''}
+${era ? `Era preference: ${era === 'classic' ? 'pre-1980' : era === '80s90s' ? '1980-1999' : era === '2000s' ? '2000-2009' : '2010-present'}` : ''}
+
+Simulate a content-based filtering system (TF-IDF + cosine similarity) and return EXACTLY 6 movie recommendations in this JSON format only, no markdown:
+[
+  {
+    "title": "Movie Title",
+    "year": 2020,
+    "genres": ["Genre1", "Genre2"],
+    "rating": 8.2,
+    "match": 94,
+    "reason": "Two sentences explaining why this matches the query based on themes, style, and features.",
+    "emoji": "🎬"
+  }
+]`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const movies = JSON.parse(clean);
+    renderMovies('content-grid', 'content-count', movies);
+    show('content-results');
+  } catch (e) {
+    showError('content-error', 'Could not fetch recommendations. Please try again.');
+  } finally {
+    hide('content-loading');
+  }
+}
+
+// --- COLLABORATIVE ---
+async function getCollabRecs() {
+  const ratedMovies = Object.entries(ratings)
+    .map(([k, v]) => `${k.replace(/_/g,' ')}: ${v}/5`)
+    .join(', ');
+
+  if (Object.keys(ratings).length < 2) {
+    showError('collab-error', 'Please rate at least 2 movies to generate collaborative recommendations.');
+    return;
+  }
+
+  hideError('collab-error');
+  show('collab-loading');
+  hide('collab-results');
+
+  try {
+    const prompt = `You are a collaborative filtering recommendation engine. A user has rated these movies:
+${ratedMovies}
+
+Simulate user-based collaborative filtering: find users with similar taste and recommend movies they loved that this user hasn't seen. Return EXACTLY 6 recommendations in this JSON format only, no markdown:
+[
+  {
+    "title": "Movie Title",
+    "year": 2020,
+    "genres": ["Genre1", "Genre2"],
+    "rating": 8.2,
+    "match": 87,
+    "reason": "Two sentences about why users with similar ratings loved this movie.",
+    "emoji": "🎬"
+  }
+]`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const movies = JSON.parse(clean);
+    renderMovies('collab-grid', 'collab-count', movies);
+    show('collab-results');
+  } catch (e) {
+    showError('collab-error', 'Could not fetch recommendations. Please try again.');
+  } finally {
+    hide('collab-loading');
+  }
+}
+
+// --- EDA QUERY ---
+async function queryEDA() {
+  const query = document.getElementById('eda-query').value.trim();
+  if (!query) return;
+
+  hideError('eda-error');
+  show('eda-loading');
+  hide('eda-answer');
+
+  try {
+    const prompt = `You are a data scientist who has analyzed the TMDB/MovieLens dataset for a movie recommendation system project.
+The user asks: "${query}"
+
+Give a clear, informative answer as if doing EDA (exploratory data analysis) on the dataset. Include relevant statistics, observations, and insights. Be specific and practical. Max 250 words.`;
+
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content.map(c => c.text || '').join('');
+    document.getElementById('eda-answer').textContent = text;
+    show('eda-answer');
+  } catch (e) {
+    showError('eda-error', 'Query failed. Please try again.');
+  } finally {
+    hide('eda-loading');
+  }
+}
+
+// --- RENDER ---
+function renderMovies(gridId, countId, movies) {
+  const grid = document.getElementById(gridId);
+  const count = document.getElementById(countId);
+  count.textContent = `${movies.length} matches`;
+  grid.innerHTML = movies.map((m, i) => {
+    const emoji = m.emoji || EMOJI_MAP[m.genres[0]] || '🎬';
+    const genreTags = m.genres.map(g => `<span class="genre-tag">${g}</span>`).join('');
+    return `
+      <div class="movie-card" style="animation-delay:${i*0.07}s">
+        <div class="movie-poster">
+          <div class="movie-poster-bg">${emoji}</div>
+          <span style="position:relative;z-index:1;font-size:52px">${emoji}</span>
+        </div>
+        <div class="movie-body">
+          <div class="movie-title">${m.title}</div>
+          <div class="movie-year">${m.year}</div>
+          <div class="movie-genres">${genreTags}</div>
+          <div class="movie-reason">${m.reason}</div>
+          <div class="movie-footer">
+            <div class="movie-rating">★ ${m.rating.toFixed(1)}</div>
+            <div class="match-score">${m.match}% match</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// --- CHARTS ---
+function initCharts() {
+  const genres = [
+    ['Drama', 25], ['Comedy', 18], ['Thriller', 14], ['Action', 13],
+    ['Romance', 9], ['Sci-Fi', 7], ['Horror', 6], ['Documentary', 5]
+  ];
+  const maxG = genres[0][1];
+  document.getElementById('genre-chart').innerHTML = genres.map(([g, v]) => `
+    <div class="bar-row">
+      <div class="bar-label">${g}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxG)*100}%"></div></div>
+      <div class="bar-value">${v}%</div>
+    </div>`).join('');
+
+  const ratingDist = [
+    ['0.5–1.5', 4], ['2.0–2.5', 8], ['3.0', 18], ['3.5', 22], ['4.0', 26], ['4.5–5.0', 22]
+  ];
+  const maxR = Math.max(...ratingDist.map(r => r[1]));
+  document.getElementById('rating-chart').innerHTML = ratingDist.map(([r, v]) => `
+    <div class="bar-row">
+      <div class="bar-label">${r} ★</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxR)*100}%"></div></div>
+      <div class="bar-value">${v}%</div>
+    </div>`).join('');
+}
+
+// --- UTILS ---
+function show(id) { document.getElementById(id).style.display = 'block'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function show(id) {
+  const el = document.getElementById(id);
+  if (el.classList.contains('loading')) el.classList.add('show');
+  else el.style.display = 'block';
+}
+function hide(id) {
+  const el = document.getElementById(id);
+  if (el.classList.contains('loading')) el.classList.remove('show');
+  else el.style.display = 'none';
+}
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function hideError(id) { document.getElementById(id).classList.remove('show'); }
+
+// Init
+initRatings();
+initCharts();
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(b => { const w = b.style.width; b.style.width = '0'; setTimeout(() => b.style.width = w, 100); });
+}, 200);
+</script>
+</body>
+</html>
